@@ -250,8 +250,8 @@ class ImpostaForm(FlaskForm):
 
     def validate_natura(self, natura):
         #print(natura.data)
-        if natura.data !=None and natura.data not in ["N1", "N2", "N3", "N4", "N5", "N6", "N6.8", "N7"]:
-            raise ValidationError("Natura ammessa: campo vuoto, N1, N2, N3, N4, N5, N6, N6.8, N7")
+        if natura.data !=None and natura.data not in ["N1", "N2", "N3", "N4", "N5", "N6", "N6.1", "N6.8", "N7"]:
+            raise ValidationError("Natura ammessa: campo vuoto, N1, N2, N3, N4, N5, N6, N6.1, N6.8, N7")
 
     def validate_esigibilita(self, esigibilita):
         if esigibilita.data not in ["I", "D", "S"]:

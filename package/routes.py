@@ -2381,7 +2381,8 @@ def Stampa_bilancio_contabile(stampa):
         if m.tipo=="Passività":passivita=saldo
         if m.tipo=="Costi":costi=saldo
         if m.tipo=="Ricavi":ricavi=saldo
-        if saldo!=0:
+        #if saldo!=0:# ATTENZIONE ! Non mi ricordo perchè ho messo questa condizione, forse per semplificare la stampa, ma se un mastro ha saldo zero (mi è capitato durante i test) non lo stampa !
+        if True:
             can.newline()
             can.writebold(0,m.nome)
             can.writebold(1,valuta(saldo))
@@ -3677,12 +3678,15 @@ def genera_xml_fattura(fattura, filename, progressivo):#genera il file xml della
     etree.SubElement(DatiGeneraliDocumento, "Divisa").text = "EUR"
     etree.SubElement(DatiGeneraliDocumento, "Data").text = fattura.data_decorrenza.strftime("%Y-%m-%d")
     etree.SubElement(DatiGeneraliDocumento, "Numero").text = fattura.nome
-    bollo=False
-    for v in voci_iva:
-        if v.imposta.natura in ["N2.1","N2.2","N3.5","N3.6","N4"]:bollo=True
-    if bollo and totale > 77.47:
+
+    ### DA GEMINI
+    ## Calcola il totale delle sole voci che concorrono alla soglia del bollo
+    totale_esente_bollo = sum(v.imponibile for v in voci_iva if v.imposta.natura in ["N1", "N2.1", "N2.2", "N3.5", "N3.6", "N4"])
+    if totale_esente_bollo > 77.47:
         DatiBollo = etree.SubElement(DatiGeneraliDocumento, "DatiBollo")
         etree.SubElement(DatiBollo, "BolloVirtuale").text = "SI"
+        etree.SubElement(DatiBollo, "ImportoBollo").text = "2.00"
+
     etree.SubElement(DatiGeneraliDocumento, "ImportoTotaleDocumento").text = str(totale)
     etree.SubElement(DatiGeneraliDocumento, "Causale").text = fattura.descrizione
     if fattura.note!=None:
