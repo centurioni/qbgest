@@ -193,9 +193,8 @@ def modifica_data():
 @requires_roles('admin','user')
 def chiusura_apertura():#genera le scritture contabili di chiusura e riapertura anno fiscale
     impostazioni=Impostazioni.query.get(1)
-    anno=current_user.data.year
-    filter_al=datetime.strptime(impostazioni.ultimo_giorno_esercizio+"/"+str(anno-1),"%d/%m/%Y").date()
-    filter_dal=filter_al+relativedelta(days=1)-relativedelta(years=1)
+    filter_dal=impostazioni.starting_date
+    filter_al=filter_dal+relativedelta(years=1)-relativedelta(days=1)
     form = ConfermaForm()
     if form.validate_on_submit():
         return redirect(url_for('chiudi_bilancio'))
@@ -211,9 +210,8 @@ def chiudi_bilancio():
 @requires_roles('admin','user')
 def chiudi_bilancio_():
     impostazioni=Impostazioni.query.get(1)
-    anno=current_user.data.year
-    filter_al=datetime.strptime(impostazioni.ultimo_giorno_esercizio+"/"+str(anno-1),"%d/%m/%Y").date()
-    filter_dal=filter_al+relativedelta(days=1)-relativedelta(years=1)
+    filter_dal=impostazioni.starting_date
+    filter_al=filter_dal+relativedelta(years=1)-relativedelta(days=1)
     registrazione=Registrazione(registro=impostazioni.registro_misc,data_contabile=filter_al, descrizione="Chiusura conto economico")
     db.session.add(registrazione)
     utile=0
